@@ -1,0 +1,21 @@
+{
+  "email": "",
+  "poll_seconds": 90,
+
+  "jira_enabled": true,
+  "jira_site": "https://singu.atlassian.net",
+  "jira_jql": "(assignee = currentUser() OR watcher = currentUser()) AND updated >= -14d ORDER BY updated DESC",
+  "jira_notify_status_changes": true,
+  "jira_notify_comments": true,
+
+  "bitbucket_enabled": true,
+  "bitbucket_workspace": "velistech",
+  "bitbucket_repos": ["singu-fm"],
+
+  "calendar_enabled": true,
+  "calendar_names": [],
+  "meeting_reminder_minutes": [5, 1],
+  "menu_bar_show_next_meeting": true,
+
+  "slack_enabled": false
+}

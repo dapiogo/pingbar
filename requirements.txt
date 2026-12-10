@@ -1,0 +1,5 @@
+rumps>=0.4.0
+requests>=2.31
+pyobjc-framework-EventKit>=10.0
+icalendar>=5.0
+recurring-ical-events>=2.0

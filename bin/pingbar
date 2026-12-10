@@ -1,0 +1,49 @@
+#!/bin/bash
+# Pingbar – komenda w terminalu. Wpisz `pingbar` bez argumentów, żeby zobaczyć pomoc.
+APP_DIR="$HOME/.pingbar"
+PY="$APP_DIR/venv/bin/python"
+LABEL="com.pingbar.agent"
+CFG="$HOME/.config/pingbar"
+
+case "${1:-}" in
+  set)
+    [[ -n "${2:-}" ]] || { echo "Użycie: pingbar set jira|bitbucket|ics|slack"; exit 2; }
+    exec "$PY" "$APP_DIR/pingbar.py" set "$2" ;;
+  doctor)
+    exec "$PY" "$APP_DIR/pingbar.py" doctor ;;
+  restart)
+    launchctl kickstart -k "gui/$(id -u)/$LABEL" && echo "✓ Uruchomiono ponownie" ;;
+  stop)
+    launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null; echo "✓ Zatrzymano (start: pingbar start)" ;;
+  start)
+    launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$LABEL.plist" 2>/dev/null \
+      || launchctl kickstart -k "gui/$(id -u)/$LABEL"; echo "✓ Uruchomiono" ;;
+  logs)
+    tail -n 40 -f "$CFG/pingbar.log" ;;
+  config)
+    open -t "$CFG/config.json"
+    echo "Po zapisaniu zmian wpisz: pingbar restart" ;;
+  update)
+    SRC=$(cat "$APP_DIR/source_dir" 2>/dev/null)
+    [[ -d "$SRC/.git" ]] || { echo "Nie znaleziono folderu z repozytorium ($SRC). Zrób: git pull && bash install.sh"; exit 1; }
+    cd "$SRC" && git pull --ff-only && bash install.sh ;;
+  uninstall)
+    exec "$APP_DIR/uninstall.sh" ;;
+  *)
+    cat <<'EOF'
+🔔 Pingbar – komendy
+
+  pingbar doctor            sprawdza wszystkie połączenia i mówi, co jest nie tak
+  pingbar set jira          zapisuje token Jiry
+  pingbar set bitbucket     zapisuje token Bitbucket
+  pingbar set ics           zapisuje link ICS kalendarza Outlook
+  pingbar set slack         zapisuje token Slack (xoxp-…)
+  pingbar config            otwiera plik konfiguracji
+  pingbar restart           uruchamia aplikację ponownie
+  pingbar start | stop      włącza / wyłącza aplikację
+  pingbar logs              pokazuje log na żywo (Ctrl+C kończy)
+  pingbar update            pobiera nową wersję z GitHuba i instaluje
+  pingbar uninstall         usuwa aplikację
+EOF
+    ;;
+esac
